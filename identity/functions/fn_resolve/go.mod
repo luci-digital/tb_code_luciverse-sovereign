@@ -1,6 +1,6 @@
 module luciverse/identity/functions/fn_resolve
 
-go 1.19
+go 1.24.0
 
 require github.com/taubyte/go-sdk v0.3.9
 
@@ -16,6 +16,6 @@ require (
 	github.com/multiformats/go-multihash v0.0.15 // indirect
 	github.com/multiformats/go-varint v0.0.6 // indirect
 	github.com/taubyte/go-sdk-symbols v0.2.7 // indirect
-	golang.org/x/crypto v0.1.0 // indirect
-	golang.org/x/sys v0.1.0 // indirect
+	golang.org/x/crypto v0.45.0 // indirect
+	golang.org/x/sys v0.38.0 // indirect
 )
