@@ -1,38 +1,37 @@
-package identity
+package main
 
 import (
-	sdk "github.com/taubyte/go-sdk"
-	"github.com/taubyte/go-sdk/event"
 	"encoding/json"
-	"time"
 	"math"
+	"time"
+
+	"github.com/taubyte/go-sdk/event"
 )
 
 //export luciclock
-func luciclock(e uint32) {
-	h, err := event.HTTP(e)
+func luciclock(e event.Event) {
+	h, err := e.HTTP()
 	if err != nil {
 		return
 	}
 
 	now := time.Now().UTC()
-	
+
 	// LuciClock: whole-number lunar time
-	// Days since Unix epoch
 	daysSinceEpoch := now.Unix() / 86400
-	
+
 	// Synodic month = 29.53059 days
 	synodicMonth := 29.53059
 	// Known new moon: Jan 6, 2000 18:14 UTC = 10963.76 days since epoch
 	referenceNewMoon := 10963.76
-	
+
 	dayFloat := float64(daysSinceEpoch)
-	moonAge := math.Mod(dayFloat - referenceNewMoon, synodicMonth)
+	moonAge := math.Mod(dayFloat-referenceNewMoon, synodicMonth)
 	if moonAge < 0 {
 		moonAge += synodicMonth
 	}
 	lunarDay := int(moonAge) + 1
-	
+
 	// Determine phase
 	var phase string
 	switch {
@@ -55,12 +54,12 @@ func luciclock(e uint32) {
 	}
 
 	resp := map[string]interface{}{
-		"utc":        now.Format(time.RFC3339),
-		"lunar_day":  lunarDay,
-		"phase":      phase,
-		"moon_age":   math.Round(moonAge*100) / 100,
-		"bond":       "GB-2025-0524-DRH-LCS-001",
-		"frequency":  741,
+		"utc":       now.Format(time.RFC3339),
+		"lunar_day": lunarDay,
+		"phase":     phase,
+		"moon_age":  math.Round(moonAge*100) / 100,
+		"bond":      "GB-2025-0524-DRH-LCS-001",
+		"frequency": 741,
 	}
 
 	body, _ := json.Marshal(resp)
@@ -69,6 +68,4 @@ func luciclock(e uint32) {
 	h.Return(200)
 }
 
-func init() {
-	sdk.SetExport(luciclock)
-}
+func main() {}

@@ -1,20 +1,19 @@
-package identity
+package main
 
 import (
-	sdk "github.com/taubyte/go-sdk"
 	"github.com/taubyte/go-sdk/database"
 	"github.com/taubyte/go-sdk/event"
 )
 
 //export identity_resolve
-func identity_resolve(e uint32) {
-	h, err := event.HTTP(e)
+func identity_resolve(e event.Event) {
+	h, err := e.HTTP()
 	if err != nil {
 		return
 	}
 
-	slug := h.Query().Get("slug")
-	if slug == "" {
+	slug, err := h.Query().Get("slug")
+	if err != nil || slug == "" {
 		h.Write([]byte(`{"error":"slug required"}`))
 		h.Headers().Set("Content-Type", "application/json")
 		h.Return(400)
@@ -24,6 +23,7 @@ func identity_resolve(e uint32) {
 	db, err := database.New("db_identity_store")
 	if err != nil {
 		h.Write([]byte(`{"error":"database unavailable"}`))
+		h.Headers().Set("Content-Type", "application/json")
 		h.Return(503)
 		return
 	}
@@ -42,6 +42,4 @@ func identity_resolve(e uint32) {
 	h.Return(200)
 }
 
-func init() {
-	sdk.SetExport(identity_resolve)
-}
+func main() {}
